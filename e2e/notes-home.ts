@@ -3,7 +3,7 @@
 import type { FrameLocator, Locator, Page } from "@playwright/test";
 import { expect, holdCalls } from "./galaxia/test";
 import { GATHERER } from "./galaxia/home";
-import { openAppLines, sidebar } from "./galaxia/sidebar";
+import { sidebar, sidebarMenu, sidebarPopupPage } from "./galaxia/sidebar";
 
 /** The test home's actors' channels (galaxia/testing/home.py's ACTORS): the Claude Code one, named CLAUDE,
  * and the Codex one. */
@@ -45,10 +45,28 @@ export async function list(page: Page): Promise<Page | FrameLocator> {
   return (await page.locator(SIDEBAR).count()) ? page.frameLocator(SIDEBAR) : page;
 }
 export async function showNotes(page: Page, id: string): Promise<FrameLocator> {
-  const row = sidebar(page).locator(`.app-row[data-instance="${id}"]`);
-  await openAppLines(page, row);
-  await row.locator("button.a-main").click();
-  const panel = page.frameLocator(`#top-row > .app-pane[data-app=notes] > iframe[src*="instance=${id}"]`);
+  // Notes' mark in the list's App Dock (Galaxia's Apps part: one entry an app, its windows in its menu). Pressed, it
+  // shows the app's window in view, else its first; another of its windows is picked from its menu (a right click),
+  // which names each -- "Notes", or "Notes (2)" where several have one name -- so each in turn until the one wanted is
+  // the one shown.
+  const frame = page.locator(`#top-row > .app-pane[data-app=notes] > iframe[src*="instance=${id}"]`);
+  const dock = sidebar(page).locator('.app-dock .dock-entry[data-dock-app="notes"] button.dock-app');
+  await expect(dock).toBeVisible();
+  if (!(await frame.isVisible())) await dock.click(); // (in view, not only there: a hidden tab keeps its frame)
+  const windows = sidebarMenu(page)
+    .getByRole("menuitem")
+    .filter({ has: sidebarPopupPage(page).locator(".nm", { hasText: /^Notes( \(\d+\))?$/ }) });
+  const shown = () => expect(frame).toBeVisible({ timeout: 2_000 }).then(
+    () => true,
+    () => false,
+  );
+  for (let i = 0; !(await shown()); i++) {
+    await dock.click({ button: "right" });
+    await expect(windows.first()).toBeVisible();
+    expect(i, `Notes ${id} among the Dock's windows`).toBeLessThan(await windows.count());
+    await windows.nth(i).click();
+  }
+  const panel = frame.contentFrame();
   await expect(panel.locator("body[data-ready='1']")).toHaveCount(1);
   return panel;
 }
