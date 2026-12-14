@@ -116,7 +116,7 @@ test("/page makes a new page inside this one, links it where it was typed, and o
   await binPage(panel, "Project");
 });
 
-test("a link to a page, clicked in an actor's Chat, opens Notes at that page and line", async ({ page }) => {
+test("a link to a page, clicked in an agent's Chat, opens Notes at that page and line", async ({ page }) => {
   await openActor(page, CLAUDE);
   const opened = await page.request.post("/api/apps/open", {
     data: { app: "notes", gatherer: GATHERER, folder: null },

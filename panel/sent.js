@@ -45,7 +45,7 @@ async function sendBlock(id, who, extra = "") {
     const got = await sendOrStart(who, text, saidOf("line", p, [b.id], { words: `${words}${extra ? `\n\n${extra}` : ""}` }));
     const line = (findLine(id) || {}).b || b, call = { to: got.channel, sent: now(), ...(extra ? { extra: esc(extra).replace(/\n/g, "<br>") } : {}) };
     change([{ op: "block.put", page: p.id, block: { id, calls: withCall(line, call, who.channel), work: true, ended: "" } }], false);
-    say(`Sent to ${nameOf(actorOf(got.channel), who.channel || got.channel)}${who.harness ? ", a new actor" : ""}`);
+    say(`Sent to ${nameOf(actorOf(got.channel), who.channel || got.channel)}${who.harness ? ", a new agent" : ""}`);
   } catch (e) {
     say(`Not sent: ${e.message}`, true);
   } finally {
@@ -82,7 +82,7 @@ async function sendBlocks(ids, who, extra = "") {
       return { op: "block.put", page: p.id, block: { id: b.id, calls: withCall(line, call, who.channel), work: true, ended: "" } };
     }), false);
     unpick();
-    say(`Sent ${bs.length} lines to ${nameOf(actorOf(got.channel), who.channel || got.channel)}${who.harness ? ", a new actor" : ""}`);
+    say(`Sent ${bs.length} lines to ${nameOf(actorOf(got.channel), who.channel || got.channel)}${who.harness ? ", a new agent" : ""}`);
   } catch (e) {
     say(`Not sent: ${e.message}`, true);
   } finally {
@@ -97,7 +97,7 @@ export const sendTo = (ids, who, extra) => (ids.length > 1 ? sendBlocks(ids, who
 function alsoWith(bs, who) {
   const others = [...new Set(bs.flatMap((b) => onIt(b).filter((c) => !(who.channel && callTo(c, who.channel))).map((c) => short(c.to))))];
   if (!others.length) return "";
-  const them = `${others.length > 1 ? "actors" : "actor"} ${others.join(", ")}`;
+  const them = `${others.length > 1 ? "agents" : "agent"} ${others.join(", ")}`;
   return bs.length > 1 ? ` Some of them went to ${them} too; this message is for you.` : ` I sent this line to ${them} too; this message is for you.`;
 }
 // A reply on a block sent to an actor (`to`: which of its agents): sent to that actor, then a line of the block's

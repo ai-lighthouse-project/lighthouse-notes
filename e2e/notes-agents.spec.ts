@@ -9,7 +9,7 @@ import { allSaved, binPage, CLAUDE_CH, holdSends, homeAs, newPage, openNotes } f
 
 /** Every message the panel sends an actor, held and kept: {channel, text}. */
 
-test("a to-do sent to an actor with @ goes as the user's message, says who it went to, and takes a reply", async ({
+test("a to-do sent to an agent with @ goes as the user's message, says who it went to, and takes a reply", async ({
   page,
 }) => {
   const sent = await holdSends(page);
@@ -110,7 +110,7 @@ test("a line sent fails aloud and stays unsent when the page cannot send it", as
   await binPage(panel, "Unsent");
 });
 
-test("/agents puts a table of the gatherer's actors on a page", async ({ page }) => {
+test("/agents puts a table of the gatherer's agents on a page", async ({ page }) => {
   await open(page);
   const { panel } = await openNotes(page);
   await newPage(page, panel, "Team");
@@ -172,7 +172,7 @@ test("what is added in the picker goes with the line -- from its button, or Tab 
   await binPage(panel, "Added");
 });
 
-test("one actor on two lines: the line it is on now works and asks, the other is queued; the question answered beside the page", async ({
+test("one agent on two lines: the line it is on now works and asks, the other is queued; the question answered beside the page", async ({
   page,
 }) => {
   let channel = "";

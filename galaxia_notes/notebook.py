@@ -480,7 +480,7 @@ def markdown_lines(blocks: List[dict], ids: bool = True,
             lines.append("```")
             continue
         if t == "agents":
-            lines.append(f"{tag}(a table of the gatherer's actors, as they are now: the user sees it in Notes)")
+            lines.append(f"{tag}(a table of the gatherer's agents, as they are now: the user sees it in Notes)")
             continue
         if t == "work":
             lines.append(f"{tag}(a list of the user's open work items, as they are now: the user sees it in Notes)")
@@ -635,9 +635,9 @@ class Notebook:
             sent = [b for b in page.get("blocks", []) if is_work(b) or (b.get("thread") and not b.get("source"))]
             if sent:
                 who = lambda by: ("the user" if by == "user"                       # noqa: E731
-                                  else f"actor {by[6:]}{' (you)' if me and by[6:] == me else ''}")
+                                  else f"agent {by[6:]}{' (you)' if me and by[6:] == me else ''}")
                 flat = lambda h: " / ".join(inline_markdown(h, self.link_title).splitlines())        # noqa: E731
-                actor = lambda ch: f"actor {ch}{' (you)' if me and ch == me else ''}"         # noqa: E731
+                actor = lambda ch: f"agent {ch}{' (you)' if me and ch == me else ''}"         # noqa: E731
                 lines += ["", "The user's work items on this page (each: who it went to, whether the user has ended "
                               "it -- only the user says when one is done -- then what was said about it):"]
                 for b in sent:
@@ -1026,7 +1026,7 @@ def _call(c: Any, kind: str) -> dict:
         raise NotebookError(f"{kind}: a call is {{to, sent, extra?, group?, dropped?}}: who the line went to, and when")
     to = c.get("to")
     if not isinstance(to, str) or not CHANNEL.match(to):
-        raise NotebookError(f"{kind}: a call's `to` is the channel of the actor the line was sent to")
+        raise NotebookError(f"{kind}: a call's `to` is the channel of the agent the line was sent to")
     out = {"to": to, "sent": _when(c.get("sent"), kind)}
     extra = c.get("extra")
     if extra is not None and not isinstance(extra, str):
@@ -1243,14 +1243,14 @@ def sources_lines(blocks: List[dict], me: Optional[str] = None,
         seen.update(x["id"] for x in run)
         ch = b["source"]
         ids = ", ".join("[" + x["id"] + "]" for x in run)
-        out.append(f"- {ids} by actor {ch}{' (you)' if me and ch == me else ''}, "
+        out.append(f"- {ids} by agent {ch}{' (you)' if me and ch == me else ''}, "
                    f"{time.strftime('%Y-%m-%d %H:%M', time.localtime(b['source_at']))}")
         for x in run:
             if is_work(x):                                        # (a work item's thread: with the work items)
                 continue
             for line in x.get("thread") or []:
                 by = line["by"]
-                who = "the user" if by == "user" else f"actor {by[6:]}{' (you)' if me and by[6:] == me else ''}"
+                who = "the user" if by == "user" else f"agent {by[6:]}{' (you)' if me and by[6:] == me else ''}"
                 out.append(f"    {who}: {' / '.join(inline_markdown(line['text'], title).splitlines())}")
     if out:
         out[:0] = ["", "Lines agents wrote from their conversations with the user (each: who wrote it and when -- the "

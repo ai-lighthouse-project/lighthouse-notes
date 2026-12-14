@@ -59,15 +59,15 @@ function atItems(q) {
   const taken = (ch) => !!line && onIt(line).some((c) => callTo(c, ch));
   if (!taken(lead ? lead.channel : "gatherer") && hit("coordinator agent", "gatherer agent", "manager"))
     out.push({ kind: "lead", group: "Coordinator", channel: lead ? lead.channel : "gatherer", a: lead, label: nameOf(lead, "gatherer"),
-      note: "Assigns it to an actor" });
+      note: "Assigns it to an agent" });
   const shown = crew.agents.filter((a) => !isLead(a) && ((a.status || [])[0] !== "closed" || a.saved))
     .sort((x, y) => (y.last || 0) - (x.last || 0));
   for (const a of shown) if (!taken(a.channel) && hit(nameOf(a), a.last_user_message, a.channel))
     out.push({ kind: "actor", group: "Actors", channel: a.channel, a, label: nameOf(a), note: oneLine(a.last_user_message || "", 60) });
-  for (const h of crew.harnesses) if (hit(`new ${h.label} actor`))
-    out.push({ kind: "new", group: "Start a new actor", harness: h.name, label: `New ${h.label} actor`, note: `in ${tilde(crew.start) || "a folder you name"}` });
-  if (crew.harnesses.length && hit("new actor in another folder"))
-    out.push({ kind: "where", group: "Start a new actor", label: "In another folder…", note: "" });
+  for (const h of crew.harnesses) if (hit(`new ${h.label} agent`))
+    out.push({ kind: "new", group: "Start a new agent", harness: h.name, label: `New ${h.label} agent`, note: `in ${tilde(crew.start) || "a folder you name"}` });
+  if (crew.harnesses.length && hit("new agent in another folder"))
+    out.push({ kind: "where", group: "Start a new agent", label: "In another folder…", note: "" });
   return out;
 }
 export function drawAt(q) {
@@ -157,7 +157,7 @@ function folderAsk(ids, rect, extra) {
       sendTo(ids, { harness: h, folder: v }, extra);
     };
     input.addEventListener("keydown", (e) => { if (e.key === "Enter" && crew.harnesses[0]) { e.preventDefault(); go(crew.harnesses[0].name); } });
-    pop.append(el("div", { class: "hd", text: "New actor in" }), el("div", { class: "row" }, input),
+    pop.append(el("div", { class: "hd", text: "New agent in" }), el("div", { class: "row" }, input),
       el("div", { class: "row" }, ...crew.harnesses.map((h) => el("button", { type: "button", text: h.label, onclick: () => go(h.name) }))));
     setTimeout(() => input.focus(), 0);
   }, null, "menu", "at-pop");

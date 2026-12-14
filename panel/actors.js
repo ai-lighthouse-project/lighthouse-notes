@@ -37,7 +37,7 @@ export const actorOf = (ch) => (ch === "gatherer" ? crew.agents.find(isLead)
   : crew.agents.find((a) => a.channel === ch || a.started_as === ch)) || null;
 const byOf = (a, by) => !!a && (by === `agent:${a.channel}` || (!!a.started_as && by === `agent:${a.started_as}`));
 export const nameOf = (a, ch) => (a && a.name && a.name.text) // a coordinator agent's after its folder: "paper coordinator"
-  || (isLead(a) || ch === "gatherer" ? "Coordinator agent" : `Actor ${short(ch || (a && a.channel))}`);
+  || (isLead(a) || ch === "gatherer" ? "Coordinator agent" : `Agent ${short(ch || (a && a.channel))}`);
 export const tilde = (path) => (crew.home && path && path.startsWith(crew.home) ? `~${path.slice(crew.home.length)}` : path || "");
 export function face(a, size = 18, lead = false) {
   const name = (a && a.avatar) || (lead || isLead(a) ? "roles/manager" : null);

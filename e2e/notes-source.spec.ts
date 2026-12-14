@@ -22,7 +22,7 @@ async function threadOf(panel: FrameLocator, id: string): Promise<Record<string,
   return [];
 }
 
-test("lines an actor wrote from its conversation name it, and a follow-up from the page goes to it", async ({
+test("lines an agent wrote from its conversation name it, and a follow-up from the page goes to it", async ({
   page,
 }) => {
   const sent = await holdSends(page);
@@ -110,9 +110,9 @@ test("lines an actor wrote from its conversation name it, and a follow-up from t
 
   // what an agent reads: who wrote them, and what was said about them -- not lines sent to anyone
   const read = (await call(page, instance, "read", { page: "Discussion" })).text;
-  expect(read).toContain(`- [aaaaaa01], [aaaaaa02] by actor ${ACTOR}, `);
+  expect(read).toContain(`- [aaaaaa01], [aaaaaa02] by agent ${ACTOR}, `);
   expect(read).toContain("    the user: Why less so?\n");
-  expect(read).toContain(`    actor ${ACTOR}: It needs a web front end.`);
+  expect(read).toContain(`    agent ${ACTOR}: It needs a web front end.`);
   expect(read).not.toContain("sent to no one");
 
   // the user's own edit keeps who wrote it
@@ -123,7 +123,7 @@ test("lines an actor wrote from its conversation name it, and a follow-up from t
     .poll(async () => (await call(page, instance, "read", { page: "Discussion" })).text)
     .toContain("ACP fits ag best today");
   expect((await call(page, instance, "read", { page: "Discussion" })).text).toContain(
-    "[aaaaaa01], [aaaaaa02] by actor",
+    "[aaaaaa01], [aaaaaa02] by agent",
   );
   await expect(second.locator(".sent .chip")).toHaveAttribute("aria-label", /\(2 lines\)$/);
 });

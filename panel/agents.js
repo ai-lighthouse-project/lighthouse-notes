@@ -24,8 +24,8 @@ function agentsTable(showSaved, showClosed) {
   const rank = (a) => ({ ask: 0, work: 1, bad: 2 })[stands(a)[0]] ?? 3;
   const rows = crew.agents.filter((a) => isLead(a) || (a.saved ? showSaved : (a.status || [])[0] === "closed" ? showClosed : true))
     .sort((x, y) => rank(x) - rank(y) || (y.last || 0) - (x.last || 0));
-  if (!rows.length) return el("div", { class: "agt-none", text: crew.agents.length ? "No actors to show. Check Saved or Closed to see them."
-    : "No actors in this group yet. Type @ in a line to send it to a new one." });
+  if (!rows.length) return el("div", { class: "agt-none", text: crew.agents.length ? "No agents to show. Check Saved or Closed to see them."
+    : "No agents in this group yet. Type @ in a line to send it to a new one." });
   const go = (p, b) => { openPage(p.id); requestAnimationFrame(() => { const r = rowOf(b.id); if (r) { r.scrollIntoView({ block: "center" }); r.classList.add("flash"); } }); };
   const tr = (a) => {
     const [cls, word] = stands(a);
@@ -55,7 +55,7 @@ export function drawAgentsPage() {
   const needs = crew.agents.filter((a) => stands(a)[0] === "ask").length;
   $("agents-page").replaceChildren(
     el("h1", { class: "pg-title", text: "Agents" }),
-    el("p", { class: "agt-sub", text: `Actors in ${galaxia.instance.group}, what you sent them from your notes, and their last reports.${needs ? ` ${needs} need${needs === 1 ? "s" : ""} you.` : ""}` }),
+    el("p", { class: "agt-sub", text: `Agents in ${galaxia.instance.group}, what you sent them from your notes, and their last reports.${needs ? ` ${needs} need${needs === 1 ? "s" : ""} you.` : ""}` }),
     agentsTable(store.get("saved", true), store.get("closed", false)), shows(),
     el("p", { class: "agt-sub dim", text: "Type /agents on any page to add this table." }));
 }

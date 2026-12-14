@@ -6,7 +6,7 @@ import { expect, test } from "./galaxia/test";
 import { CLAUDE, open } from "./galaxia/home";
 import { binPage, CLAUDE_CH, CODEX_CH, holdSends, newPage, openNotes } from "./notes-home";
 
-const CODEX = "Actor 019a1f2b"; // (the Codex actor has no name)
+const CODEX = "Agent 019a1f2b"; // (the Codex actor has no name)
 
 test("a line goes to a second agent from its + button: a chip each, a tab each, and a reply goes to the tab's agent", async ({
   page,
@@ -35,7 +35,7 @@ test("a line goes to a second agent from its + button: a chip each, a tab each, 
   await expect.poll(() => sent.length).toBe(2);
   expect(sent[1].args).toMatchObject({ channel: CODEX_CH });
   expect(sent[1].args.text).toBe(
-    `(From my Notes, page "Two agents", block ${id}. I sent this line to actor 5f0c2a2e too; this message is for ` +
+    `(From my Notes, page "Two agents", block ${id}. I sent this line to agent 5f0c2a2e too; this message is for ` +
       "you. When you're done, report back with notes_report, in one to three lines.)\n\nFix the parser\n\n" +
       "Review it when done.", // (the note says it went to another: else the second takes it for the first's)
   );

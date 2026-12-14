@@ -292,7 +292,7 @@ class SentTest(BookBase):
         self.assertFalse({"to", "sent", "extra"} & set(a))
         self.assertNotIn("calls", b)
         self.assertTrue(nb.is_work(a))
-        self.assertIn("- [aaaaaa01] sent to actor chan-1, with: today\n    the user: and fast", book.markdown(
+        self.assertIn("- [aaaaaa01] sent to agent chan-1, with: today\n    the user: and fast", book.markdown(
             book.page("pagepage")))
 
     def test_lines_sent_together_share_a_group_which_goes_when_one_is_sent_alone(self):
@@ -341,9 +341,9 @@ class SentTest(BookBase):
                                                {"id": "line0002", "by": "agent:chan-1", "text": "on it"}]),
                                  block("aaaaaa02", "agents")])
         md = self.book.markdown(page, "chan-1")
-        self.assertIn("[aaaaaa01] - [ ] ship it\n[aaaaaa02] (a table of the gatherer's actors", md)
-        self.assertIn("- [aaaaaa01] sent to actor chan-1 (you), with: today\n    the user: and **fast**\n"
-                      "    actor chan-1 (you): on it", md)
+        self.assertIn("[aaaaaa01] - [ ] ship it\n[aaaaaa02] (a table of the gatherer's agents", md)
+        self.assertIn("- [aaaaaa01] sent to agent chan-1 (you), with: today\n    the user: and **fast**\n"
+                      "    agent chan-1 (you): on it", md)
         self.assertIn("The user's work items on this page", md)
         self.assertNotIn("(you)", self.book.markdown(page, "chan-2"))
         self.assertNotIn("calls", self.book.page("pagepage")["blocks"][1])      # an agents block goes to no one
@@ -357,12 +357,12 @@ class SentTest(BookBase):
             thread=[{"id": "line0001", "by": "user", "to": "chan-2", "text": "and fast"},
                     {"id": "line0002", "by": "agent:chan-2", "text": "on it"}])])
         md = self.book.markdown(page, "chan-2")
-        self.assertIn("- [aaaaaa01] sent to actor chan-2 (you); also sent to actor chan-3, with: review it; taken back "
-                      "from actor chan-1\n    the user (to actor chan-2 (you)): and fast\n"
-                      "    actor chan-2 (you): on it", md)
+        self.assertIn("- [aaaaaa01] sent to agent chan-2 (you); also sent to agent chan-3, with: review it; taken back "
+                      "from agent chan-1\n    the user (to agent chan-2 (you)): and fast\n"
+                      "    agent chan-2 (you): on it", md)
         self.book.apply([{"op": "block.put", "page": "pagepage", "block": {"id": "aaaaaa01", "calls": [
             {"to": "chan-1", "sent": 1700000000, "dropped": 1700000500}]}}])
-        self.assertIn("- [aaaaaa01] sent to no one now; taken back from actor chan-1",
+        self.assertIn("- [aaaaaa01] sent to no one now; taken back from agent chan-1",
                       self.book.markdown(self.book.page("pagepage")))
 
 
@@ -426,10 +426,10 @@ class WorkTest(BookBase):
                                  block("aaaaaa03", text="dropped", to="chan-2", ended="canceled"),
                                  block("aaaaaa04", "work")])
         md = self.book.markdown(page, "chan-1")
-        self.assertIn("- [aaaaaa01] sent to actor chan-1 (you); the user accepted it as done\n"
-                      "    actor chan-1 (you): shipped (said it is done) (made: PR #4)", md)
+        self.assertIn("- [aaaaaa01] sent to agent chan-1 (you); the user accepted it as done\n"
+                      "    agent chan-1 (you): shipped (said it is done) (made: PR #4)", md)
         self.assertIn("- [aaaaaa02] sent to no one yet\n", md)
-        self.assertIn("- [aaaaaa03] sent to actor chan-2; the user canceled it", md)
+        self.assertIn("- [aaaaaa03] sent to agent chan-2; the user canceled it", md)
         self.assertIn("[aaaaaa04] (a list of the user's open work items", md)
         self.assertIn("Plans (0 of 1 to-dos open, 1 work item open)", self.book.outline())
 
@@ -616,7 +616,7 @@ class BackendTest(unittest.TestCase):
         told = self.host.told[-1]
         self.assertEqual((told["by"], told["agent"], [o["op"] for o in told["ops"]]),
                          ("agent:chan-1", "chan-1", ["thread.add"]))
-        self.assertIn("    actor chan-1 (you): All done. (said it is done) (made: ship-it, a.py)",
+        self.assertIn("    agent chan-1 (you): All done. (said it is done) (made: ship-it, a.py)",
                       self.call("read", page="Plans")[1])
         err, text = self.call("change", page="Plans", block="aaaaaa01", checked=True)
         self.assertTrue(err)
@@ -798,10 +798,10 @@ class SourceTest(BookBase):
         md = self.book.markdown(page, "chan-1")
         when = __import__("time").strftime("%Y-%m-%d %H:%M", __import__("time").localtime(at))
         self.assertIn("Lines agents wrote from their conversations with the user", md)
-        self.assertIn(f"- [aaaaaa01], [aaaaaa02] by actor chan-1 (you), {when}\n    the user: why **less**?\n"
-                      f"    actor chan-1 (you): it needs a web front end\n", md)
-        self.assertIn("- [aaaaaa04] by actor chan-2, ", md)
-        self.assertIn("- [aaaaaa04] sent to actor chan-3", md)                  # sent on: its thread goes with the sent
+        self.assertIn(f"- [aaaaaa01], [aaaaaa02] by agent chan-1 (you), {when}\n    the user: why **less**?\n"
+                      f"    agent chan-1 (you): it needs a web front end\n", md)
+        self.assertIn("- [aaaaaa04] by agent chan-2, ", md)
+        self.assertIn("- [aaaaaa04] sent to agent chan-3", md)                  # sent on: its thread goes with the sent
         self.assertNotIn("sent to no one", md)                                   # a follow-up is not a line sent
         self.assertNotIn("[aaaaaa03] by", md)
         self.assertNotIn("Lines agents wrote", self.book.markdown(self.page("pagetwo", "Two", [block("bbbbbb01")])))
@@ -836,7 +836,7 @@ class SourceToolsTest(unittest.TestCase):
         self.assertEqual(a["source_at"], b["source_at"])                       # one call's lines: one reference
         self.assertFalse({"source", "source_at"} & set(c))
         err, text = self.call("read", page="Plans")
-        self.assertIn(f"- [{a['id']}], [{b['id']}] by actor chan-1 (you), ", text)
+        self.assertIn(f"- [{a['id']}], [{b['id']}] by agent chan-1 (you), ", text)
 
     def test_a_block_rewritten_from_a_conversation_names_who_did_and_one_tidied_keeps_its_source(self):
         self.call("add", title="Plans", markdown="ACP fits")
@@ -861,13 +861,13 @@ class SourceToolsTest(unittest.TestCase):
         self.assertEqual(text, "Reported beside the line on “Plans”: the user sees it there.")
         self.assertNotIn("work", self.blocks()[0])                              # an answer: no work item made
         read = self.call("read", page="Plans")[1]
-        self.assertIn("    actor chan-1 (you): It speaks JSON-RPC over stdio.", read)
+        self.assertIn("    agent chan-1 (you): It speaks JSON-RPC over stdio.", read)
         pid = self.notes.book.page("Plans")["id"]
         self.notes.change(self.backend.at(self.inst),
                           [{"op": "block.put", "page": pid, "block": {"id": bid, "work": True}}], "user")
         read = self.call("read", page="Plans")[1]                              # marked a work item by the user
         self.assertIn(f"- [{bid}] sent to no one yet", read)
-        self.assertIn(f"- [{bid}] by actor chan-1 (you), ", read)
+        self.assertIn(f"- [{bid}] by agent chan-1 (you), ", read)
         self.assertEqual(read.count("It speaks JSON-RPC over stdio."), 1)       # its thread: with the work items
         self.assertIn("the user reviews it there", self.call("report", block=bid, text="More.")[1])
 
