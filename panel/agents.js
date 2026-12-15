@@ -55,7 +55,7 @@ export function drawAgentsPage() {
   const needs = crew.agents.filter((a) => stands(a)[0] === "ask").length;
   $("agents-page").replaceChildren(
     el("h1", { class: "pg-title", text: "Agents" }),
-    el("p", { class: "agt-sub", text: `Agents in ${galaxia.instance.group}, what you sent them from your notes, and their last reports.${needs ? ` ${needs} need${needs === 1 ? "s" : ""} you.` : ""}` }),
+    el("p", { class: "agt-sub", text: `Agents in ${galaxia.instance.group}: what you sent them and their last reports.${needs ? ` ${needs} need${needs === 1 ? "s" : ""} you.` : ""}` }),
     agentsTable(store.get("saved", true), store.get("closed", false)), shows(),
     el("p", { class: "agt-sub dim", text: "Type /agents on any page to add this table." }));
 }

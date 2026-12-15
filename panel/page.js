@@ -84,7 +84,7 @@ export function makeRow(type, id) {
     el("button", { class: "grip", type: "button", tabindex: "-1", title: "Drag to move · click for menu", "aria-label": "Move or open menu", html: SVG.grip }));
   const n = el("div", { class: "blk", "data-id": id, "data-type": type }, gut);
   if (type === "divider") n.append(el("div", { class: "hr", tabindex: "0", role: "separator" }));
-  else if (type === "agents") n.append(el("div", { class: "agt", tabindex: "0", role: "group", "aria-label": "Actors" }));
+  else if (type === "agents") n.append(el("div", { class: "agt", tabindex: "0", role: "group", "aria-label": "Agents" }));
   else if (type === "work") n.append(el("div", { class: "agt wkb", tabindex: "0", role: "group", "aria-label": "Open work items" }));
   else if (MEDIA.includes(type)) n.append(el("div", { class: "fig", tabindex: "0", role: "figure", contenteditable: "false" }), el("div", { class: "tx cap", spellcheck: "true" }));
   else if (type === "table") n.append(el("div", { class: "tbl" }, el("div", { class: "tbl-scroll" }, el("div", { class: "tbl-in" },

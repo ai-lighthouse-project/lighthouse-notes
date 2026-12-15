@@ -63,7 +63,7 @@ function atItems(q) {
   const shown = crew.agents.filter((a) => !isLead(a) && ((a.status || [])[0] !== "closed" || a.saved))
     .sort((x, y) => (y.last || 0) - (x.last || 0));
   for (const a of shown) if (!taken(a.channel) && hit(nameOf(a), a.last_user_message, a.channel))
-    out.push({ kind: "actor", group: "Actors", channel: a.channel, a, label: nameOf(a), note: oneLine(a.last_user_message || "", 60) });
+    out.push({ kind: "actor", group: "Agents", channel: a.channel, a, label: nameOf(a), note: oneLine(a.last_user_message || "", 60) });
   for (const h of crew.harnesses) if (hit(`new ${h.label} agent`))
     out.push({ kind: "new", group: "Start a new agent", harness: h.name, label: `New ${h.label} agent`, note: `in ${tilde(crew.start) || "a folder you name"}` });
   if (crew.harnesses.length && hit("new agent in another folder"))
