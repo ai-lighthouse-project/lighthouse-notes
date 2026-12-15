@@ -31,7 +31,7 @@ its document (doc.js), and each change made in it the notebook's ops. ProseMirro
 the panel imports (vendor/prosemirror.js, vendor/purify.js, built by src/).
 
 The panel is ES modules, this one its entry, loaded after the plain scripts its page loads first (the panels' kit and
-the panel kit, from /_galaxia/: agKit, Galaxia), which they read as the globals those set. Its backend's routes it asks
+the panel kit, from /_galaxia/: agKit, Lighthouse), which they read as the globals those set. Its backend's routes it asks
 with galaxia.request. Each module is a part of the panel -- the
 notebook (model.js), sending its ops (send.js), undo, others' changes (others.js), the sidebar, the page (page.js), the
 lines' document and editor, the caret, typing, the pop-ups, typos, the / menu (slash.js), [[ links (pagelinks.js), the

@@ -16,7 +16,7 @@ import { openPicker } from "./picker.js";
 export const outgoing = new Set();                       // blocks being sent now
 // A message to an actor there (`channel`; "gatherer", its coordinator agent, started if it has none), or to a new one
 // started on `harness` in `folder`, attached to nothing -> {channel}: the actor it went to. `said` (1.11): what it is,
-// one of the app's [[messages]] ({kind, fields}), kept by Galaxia as the user's words the app carries (a new actor's
+// one of the app's [[messages]] ({kind, fields}), kept by Lighthouse as the user's words the app carries (a new actor's
 // first message can't say it yet: agents.start takes no kind, so [asked] reads it).
 const sendOrStart = async (who, text, said = null) => (who.harness
   ? { channel: await galaxia.agents.start(text, { harness: who.harness, folder: who.folder, attach: false }) }

@@ -1,7 +1,7 @@
 """The Notes app: each gatherer's notebook -- pages of blocks, kept in a file of the app's data folder -- changed by ops
 from its panel and by agents' tools, which read and write it as markdown; each change told to the open panels in
 order. The notebook and the markdown are tested directly (notebook.py), the tools and the panel's routes through the
-backend run against galaxia_app's fake Galaxia (notes_backend.py); the panel in the browser (e2e/notes.spec.ts)."""
+backend run against galaxia_app's fake Lighthouse (notes_backend.py); the panel in the browser (e2e/notes.spec.ts)."""
 import json
 import os
 from pathlib import Path

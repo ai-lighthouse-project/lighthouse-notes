@@ -10,7 +10,7 @@ import { sidebar, sidebarMenu, sidebarPopupPage } from "./galaxia/sidebar";
 export const CLAUDE_CH = "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60";
 export const CODEX_CH = "019a1f2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b";
 
-/** The messages the panel sends the actors (galaxia.agents.send, over its own connection), held by Galaxia's holdCalls
+/** The messages the panel sends the actors (galaxia.agents.send, over its own connection), held by Lighthouse's holdCalls
  * and answered as the platform answers one ({channel}): the test home's actors have no terminal to type into. Set
  * before the panel opens. -> each one held, {call, args: {channel, text}}, as it comes. */
 export const holdSends = (page: Page) => holdCalls(page, { "agents.send": (args) => ({ channel: args.channel }) });
@@ -39,13 +39,13 @@ export async function panelRequest(
 }
 
 const SIDEBAR = "#slot-side > .app-pane[data-app=sidebar] > iframe";
-/** The list of actors where Galaxia draws it: the Sidebar's frame, in the list's column -- or, a Galaxia from before it,
+/** The list of actors where Lighthouse draws it: the Sidebar's frame, in the list's column -- or, a Lighthouse from before it,
  * the page itself. */
 export async function list(page: Page): Promise<Page | FrameLocator> {
   return (await page.locator(SIDEBAR).count()) ? page.frameLocator(SIDEBAR) : page;
 }
 export async function showNotes(page: Page, id: string): Promise<FrameLocator> {
-  // Notes' mark in the list's App Dock (Galaxia's Apps part: one entry an app, its windows in its menu). Pressed, it
+  // Notes' mark in the list's App Dock (Lighthouse's Apps part: one entry an app, its windows in its menu). Pressed, it
   // shows the app's window in view, else its first; another of its windows is picked from its menu (a right click),
   // which names each -- "Notes", or "Notes (2)" where several have one name -- so each in turn until the one wanted is
   // the one shown.
@@ -142,7 +142,7 @@ export async function binPage(panel: FrameLocator, title: string) {
 /** A home as a test changes it: JSON, read as it comes. */
 type Home = ReturnType<typeof JSON.parse>;
 /** The home the page follows as `change` makes it, held still from its first, as a load reads it (not changed after):
- * on the page's own connection (the system tier's home.watch: Galaxia's shipped pageHomeAs) -- or, a Galaxia from
+ * on the page's own connection (the system tier's home.watch: Lighthouse's shipped pageHomeAs) -- or, a Lighthouse from
  * before it ships one (galaxia/connection.ts), its GET /api/home, its streams held back. Before the page opens. */
 export async function homeAs(page: Page, change: (home: Home) => Home) {
   type Connection = {

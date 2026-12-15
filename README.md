@@ -4,34 +4,34 @@ A notebook of to-dos, lists and notes shared across gatherers. You write in its 
 use its tools to read and change it. Lines are sent to agents from it and tracked on its Work page; pages
 hold tables, pictures and Figma frames. DESIGN.md has how its editor is made.
 
-An app of [Galaxia](https://github.com/galaxia-hq/Galaxia) (`app.toml`: what it is, its tools, what it may do). Its
+An app of [Lighthouse](https://github.com/ai-lighthouse-project/lighthouse) (`app.toml`: what it is, its tools, what it may do). Its
 backend is the Python package `galaxia_notes` (`python -m galaxia_notes.backend`), its panel `panel/`.
 
 ## Install
 
-From Galaxia's Apps page, or:
+From Lighthouse's Apps page, or:
 
 ```sh
-galaxia apps install https://github.com/galaxia-hq/galaxia-notes
+lighthouse apps install https://github.com/ai-lighthouse-project/lighthouse-notes
 ```
 
-Galaxia shows what the app may do and asks before it installs it.
+Lighthouse shows what the app may do and asks before it installs it.
 
 ## Develop
 
-A venv with Galaxia and this app installed (Python 3.11 or newer), and the browser tests' Node packages (Node 22,
+A venv with Lighthouse and this app installed (Python 3.11 or newer), and the browser tests' Node packages (Node 22,
 pnpm through corepack):
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install "galaxia @ git+https://github.com/galaxia-hq/Galaxia"   # or: pip install -e ../Galaxia
+pip install "galaxia @ git+https://github.com/ai-lighthouse-project/lighthouse"   # or: pip install -e ../Lighthouse
 pip install -e .
 corepack pnpm install --frozen-lockfile
 corepack pnpm exec playwright install chromium firefox webkit
 ```
 
-Galaxia installed with `-e` from a checkout builds its platform's page when the platform first starts; build it once
-before the browser tests: `node build.mjs` in the Galaxia checkout. To try the app in a platform of your
+Lighthouse installed with `-e` from a checkout builds its platform's page when the platform first starts; build it once
+before the browser tests: `node build.mjs` in the Lighthouse checkout. To try the app in a platform of your
 own, add the folder holding this one to `GALAXIA_APPS_PATH` and restart the platform.
 
 Its panel's libraries (ProseMirror, DOMPurify) are a committed bundle, `panel/vendor/`. To build them
@@ -39,7 +39,7 @@ again: `cd src && npm ci && npm run build`.
 
 ## Test
 
-With the venv active (Galaxia's `galaxia/testing/README.md` says how each works):
+With the venv active (Lighthouse's `galaxia/testing/README.md` says how each works):
 
 ```sh
 python -m unittest discover -s tests                                           # its Python tests
@@ -54,10 +54,10 @@ corepack pnpm e2e                                                              #
 ## CI
 
 `.github/workflows/tests.yml` runs all of these on each pull request and push to `main` (and by hand, against a
-Galaxia branch if given). Galaxia's repository is private, so CI checks it out with a deploy key:
+Lighthouse branch if given). Lighthouse's repository is private, so CI checks it out with a deploy key:
 
 1. `ssh-keygen -t ed25519 -N "" -C galaxia-notes-ci -f galaxia_deploy_key`
-2. In galaxia-hq/Galaxia, Settings > Deploy keys: add `galaxia_deploy_key.pub`, read-only.
+2. In ai-lighthouse-project/lighthouse, Settings > Deploy keys: add `galaxia_deploy_key.pub`, read-only.
 3. Here, Settings > Secrets and variables > Actions: a secret `GALAXIA_DEPLOY_KEY` holding `galaxia_deploy_key` (the
    private key). Then delete both files.
 

@@ -1,7 +1,7 @@
 // Notes and the gatherer's actors (capabilities actors and message_actors): a line sent to an actor as
 // the user's message (`@` typed in it, or its button), with instructions added in the picker; the block then saying who
 // it went to and how it stands, its conversation beside the page; the Agents page and an `agents` block. What reaches the
-// actor is the panel's galaxia.agents.send, held here (Galaxia's holdCalls): the test home's actors have no terminal to
+// actor is the panel's galaxia.agents.send, held here (Lighthouse's holdCalls): the test home's actors have no terminal to
 // type into.
 import { expect, holdCalls, Refusal, test } from "./galaxia/test";
 import { CLAUDE, GATHERER, NOW, open } from "./galaxia/home";
@@ -35,7 +35,7 @@ test("a to-do sent to an agent with @ goes as the user's message, says who it we
     `(From my Notes, page "Ship", block ${id}. When you're done, report back with notes_report, in one to ` +
       "three lines.)\n\nFix the parser",
   );
-  // (1.11) what it is, kept by Galaxia as the user's words Notes carries: a line, from its page
+  // (1.11) what it is, kept by Lighthouse as the user's words Notes carries: a line, from its page
   expect(sent[0].args).toMatchObject({
     kind: "line",
     fields: { page: "Ship", page_id: expect.any(String), item: id, words: "Fix the parser" },
