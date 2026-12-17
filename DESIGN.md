@@ -6,7 +6,7 @@ caption each another), and that was the root of the panel's costliest parts: pic
 its own selection drawn over the page's), its own undo (`panel/undo.js`), and fixes for the browser carrying a
 selection or its undo from one line into another (Shift+↑↓ at a line's edge; the browser's undo after a move took
 letters out of another line). One editing surface has one selection, which can span lines, and no line's browser undo
-to reach into another. The notebook (`galaxia_notes/notebook.py`), the agents' tools and the stored format did not change.
+to reach into another. The notebook (`lighthouse_notes/notebook.py`), the agents' tools and the stored format did not change.
 
 ## ProseMirror, a committed ES module bundle
 

@@ -5,9 +5,9 @@ import shutil
 import tempfile
 import unittest
 
-from galaxia_app import Caller
+from lighthouse_app import Caller
 
-from galaxia_notes import notebook as nb
+from lighthouse_notes import notebook as nb
 from notes_backend import Backend
 from test_notes import BookBase
 

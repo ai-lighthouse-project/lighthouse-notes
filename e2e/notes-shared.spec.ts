@@ -1,5 +1,5 @@
-import { expect, test } from "./galaxia/test";
-import { GATHERER } from "./galaxia/home";
+import { expect, test } from "./lighthouse/test";
+import { GATHERER } from "./lighthouse/home";
 import { binPage, showNotes } from "./notes-home";
 
 test("Notes shares pages, edits, and the last page across gatherers", async ({ page, context }) => {

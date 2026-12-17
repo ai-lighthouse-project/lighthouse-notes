@@ -1,10 +1,10 @@
-// The panel, started (by notes.js, its entry): connected to the platform (the panel kit's galaxia), the page's editor made
+// The panel, started (by notes.js, its entry): connected to the platform (the panel kit's lighthouse), the page's editor made
 // (editor.js: its own listeners on the lines, first), each module's listeners set
 // -- in the order the panel has always set them: a key the picked lines take is one the line's own handler left, and
 // the like -- then the notebook read, the batches heard meanwhile applied, the page the reader left open shown again,
 // and the actors followed.
 import { SPECIAL } from "./helpers.js";
-import { current, galaxia, pages, setBook, setCurrent, setGalaxia, setReady, store } from "./state.js";
+import { current, lighthouse, pages, setBook, setCurrent, setLighthouse, setReady, store } from "./state.js";
 import { kidsOf, reindex } from "./model.js";
 import { wireSend } from "./send.js";
 import { early, heard, wireOthers } from "./others.js";
@@ -25,7 +25,7 @@ import { goLink, linked, wireLinks } from "./links.js";
 import { startView } from "./editor.js";
 
 export async function start() {
-  setGalaxia(await Galaxia.connect());
+  setLighthouse(await Lighthouse.connect());
   startView();
   wireSend();
   wireOthers();
@@ -42,7 +42,7 @@ export async function start() {
   wirePictures();
   wireLinks();
   let got;
-  try { got = await galaxia.request("state"); } catch { got = { version: 0, pages: [] }; }
+  try { got = await lighthouse.request("state"); } catch { got = { version: 0, pages: [] }; }
   if (!got || !Array.isArray(got.pages)) got = { version: 0, pages: [] };
   setBook(got);
   reindex();
@@ -51,7 +51,7 @@ export async function start() {
   const kept = store.get("page", null);
   setCurrent(SPECIAL.includes(kept) ? kept : kept && pages.has(kept) && !pages.get(kept).deleted ? kept : (kidsOf(null)[0] || {}).id || null);
   await new Promise((had) => {                            // the actors as they are now, then each change
-    const s = galaxia.ui.actors((group) => { takeActors(group); had(); });
+    const s = lighthouse.ui.actors((group) => { takeActors(group); had(); });
     s.done.then(had);
   });
   setInterval(() => { if (!document.hidden) drawSent(); }, 30_000);   // "Working · 4m": kept current

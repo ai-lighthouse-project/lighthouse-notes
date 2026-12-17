@@ -1,8 +1,8 @@
-// Notes: the gatherer's actors (galaxia.ui.actors), to send lines to -- who they are and how they stand; whom a line
+// Notes: the gatherer's actors (lighthouse.ui.actors), to send lines to -- who they are and how they stand; whom a line
 // went to (its calls) and how a work item stands with each; work items ended, opened again or marked; and what the
 // bar says.
 import { $, AGENTS, clock, DASH, el, esc, now, oneLine, saidOf, short, since, UNSENT } from "./helpers.js";
-import { current, galaxia, ready, sayTimer, setSayTimer } from "./state.js";
+import { current, lighthouse, ready, sayTimer, setSayTimer } from "./state.js";
 import { live } from "./model.js";
 import { change } from "./send.js";
 import { drawSide } from "./sidebar.js";
@@ -15,7 +15,7 @@ import { drawAgentsPage } from "./agents.js";
 
 export let crew = { agents: [], harnesses: [], start: "", home: "" };
 let crewSig = "", crewKnown = false;                    // (not yet: an actor not found is not known gone)
-// (`group`: the group's actors as the platform's list shows them, galaxia.ui.actors' -- {agents, harnesses, start_cwd,
+// (`group`: the group's actors as the platform's list shows them, lighthouse.ui.actors' -- {agents, harnesses, start_cwd,
 // home_dir, cwd})
 export function takeActors(group) {
   if (group) crewKnown = true;
@@ -57,7 +57,7 @@ export function stands(a) {
 }
 // The lines an actor is on now: the ones its latest message is about (ui.actors' `asked_of`, a line of this notebook's,
 // or several sent together: their ids, ", " between), or none -- its latest message came from elsewhere (Chat, another app).
-export const linesOn = (a) => (a && a.asked_of && a.asked_of.app === galaxia.instance.app ? String(a.asked_of.item || "").split(/,\s*/).filter(Boolean) : []);
+export const linesOn = (a) => (a && a.asked_of && a.asked_of.app === lighthouse.instance.app ? String(a.asked_of.item || "").split(/,\s*/).filter(Boolean) : []);
 // -- who a line went to (notebook.py): its calls, one an agent, in the order sent -- {to, sent, extra?, group?,
 // dropped?}; `dropped`: the reader took it back from that agent. (A notebook kept before a line could go to several
 // said its one agent as the line's own `to`, `sent`, `extra`, `group`: read as its one call, as the notebook reads it.)
@@ -197,7 +197,7 @@ export async function cancel(bs) {
       + ` The user canceled ${many ? "these lines" : "this line"}: stop any work on ${it}, and don't report on ${it}.)`
       + `\n\nCanceled: ${them.map((b) => oneLine(b.type === "code" ? esc(b.text) : b.text, 200)).join("; ")}`;
     const what = `Canceled: ${them.map((b) => oneLine(b.type === "code" ? esc(b.text) : b.text, 200)).join("; ")}`;
-    try { await galaxia.agents.send(to, text, saidOf("stop", p, them.map((b) => b.id), { what })); }
+    try { await lighthouse.agents.send(to, text, saidOf("stop", p, them.map((b) => b.id), { what })); }
     catch (e) { return say(`Canceled, but couldn't tell the agent to stop: ${e.message}`, true); }
   }
   say(bs.length === 1 ? "Canceled" : `Canceled ${bs.length} lines`);

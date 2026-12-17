@@ -2,12 +2,12 @@
 // A link to a page clicked in Chat, or in another app (`ag://notes/page/<id>#<block id>`, app.toml's [[links]]): the
 // page opened, and the line it names, if it names one, scrolled to and flashed. One before the notebook is read: once
 // it is.
-import { galaxia, pages, ready } from "./state.js";
+import { lighthouse, pages, ready } from "./state.js";
 import { box, openPage } from "./page.js";
 import { say } from "./actors.js";
 
 export let linked = null;
-// `l`: the link, as galaxia.links.onOpen gives it -- {form, values: {id}, part}
+// `l`: the link, as lighthouse.links.onOpen gives it -- {form, values: {id}, part}
 export function goLink(l) {
   const id = l && l.values && l.values.id, p = id && pages.get(id);
   if (!p) return say("That page isn't in these notes any more", true);
@@ -19,7 +19,7 @@ export function goLink(l) {
 }
 
 export function wireLinks() {
-  galaxia.links.onOpen((form, values, part) => {
+  lighthouse.links.onOpen((form, values, part) => {
     const l = { form, values: values || {}, part: part || "" };
     if (ready) goLink(l); else linked = l;
   });

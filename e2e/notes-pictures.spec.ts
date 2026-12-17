@@ -4,10 +4,10 @@
 // can't, and what agents see. Agents read pictures with the page (notes_read), as markdown and as the pictures.
 // Figma itself is never reached: its embed and the app's asks for a snapshot are answered by the test.
 import type { FrameLocator, Page } from "@playwright/test";
-import { expect, skipIn, SYNTHETIC_PASTE, test } from "./galaxia/test";
-import { open } from "./galaxia/home";
+import { expect, skipIn, SYNTHETIC_PASTE, test } from "./lighthouse/test";
+import { open } from "./lighthouse/home";
 import { binPage, call, caretIn, newPage, openNotes } from "./notes-home";
-import { GATHERER } from "./galaxia/home";
+import { GATHERER } from "./lighthouse/home";
 
 const FIGMA = "https://www.figma.com/design/Xk2abcdEF9/Paper-figures?node-id=12-34";
 

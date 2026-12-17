@@ -1,7 +1,7 @@
-// Notes' browser tests, as an app's own repository runs them (galaxia/testing/README.md): a platform of
+// Notes' browser tests, as an app's own repository runs them (lighthouse/testing/README.md): a platform of
 // an installed Lighthouse, on its test home, with this folder installed as an app and no other (`serve --app .`), and
-// Lighthouse's Playwright helpers linked in at e2e/galaxia (`e2e_path --link`). GALAXIA_PYTHON: the Python Lighthouse is
-// installed in (default python3); GALAXIA_E2E_PORT: the first platform's port (one an engine: this, and the two
+// Lighthouse's Playwright helpers linked in at e2e/lighthouse (`e2e_path --link`). LIGHTHOUSE_PYTHON: the Python Lighthouse is
+// installed in (default python3); LIGHTHOUSE_E2E_PORT: the first platform's port (one an engine: this, and the two
 // after it).
 //
 // A test that can't run in an engine skips it there, saying why (`skipIn`):
@@ -12,12 +12,12 @@
 import { defineConfig, devices } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 
-const PYTHON = process.env.GALAXIA_PYTHON || "python3";
+const PYTHON = process.env.LIGHTHOUSE_PYTHON || "python3";
 // Its default ports (PORT to PORT + 2) are below the ports a system hands out itself (Linux's 32768-60999, macOS's
 // and Windows' 49152-65535), where one the platform takes for an app's panel could be one first, and no other app's
-// tests use them (galaxia/testing/README.md, "Browser tests").
-const PORT = Number(process.env.GALAXIA_E2E_PORT || 27910);
-execFileSync(PYTHON, ["-m", "galaxia.testing.e2e_path", "--link", "e2e/galaxia"]);
+// tests use them (lighthouse/testing/README.md, "Browser tests").
+const PORT = Number(process.env.LIGHTHOUSE_E2E_PORT || 27910);
+execFileSync(PYTHON, ["-m", "lighthouse.testing.e2e_path", "--link", "e2e/lighthouse"]);
 
 const USE = {
   viewport: { width: 1300, height: 900 },
@@ -41,7 +41,7 @@ export default defineConfig({
     use: { ...device, ...USE, baseURL: `http://127.0.0.1:${PORT + i}` },
   })),
   webServer: ENGINES.map((_, i) => ({
-    command: `${PYTHON} -m galaxia.testing.serve --app . --port ${PORT + i}`,
+    command: `${PYTHON} -m lighthouse.testing.serve --app . --port ${PORT + i}`,
     url: `http://127.0.0.1:${PORT + i}/api/home`,
     reuseExistingServer: false,
     timeout: 120_000,

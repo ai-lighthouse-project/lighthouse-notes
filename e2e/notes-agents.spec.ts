@@ -1,10 +1,10 @@
 // Notes and the gatherer's actors (capabilities actors and message_actors): a line sent to an actor as
 // the user's message (`@` typed in it, or its button), with instructions added in the picker; the block then saying who
 // it went to and how it stands, its conversation beside the page; the Agents page and an `agents` block. What reaches the
-// actor is the panel's galaxia.agents.send, held here (Lighthouse's holdCalls): the test home's actors have no terminal to
+// actor is the panel's lighthouse.agents.send, held here (Lighthouse's holdCalls): the test home's actors have no terminal to
 // type into.
-import { expect, holdCalls, Refusal, test } from "./galaxia/test";
-import { CLAUDE, GATHERER, NOW, open } from "./galaxia/home";
+import { expect, holdCalls, Refusal, test } from "./lighthouse/test";
+import { CLAUDE, GATHERER, NOW, open } from "./lighthouse/home";
 import { allSaved, binPage, CLAUDE_CH, holdSends, homeAs, newPage, openNotes } from "./notes-home";
 
 /** Every message the panel sends an actor, held and kept: {channel, text}. */

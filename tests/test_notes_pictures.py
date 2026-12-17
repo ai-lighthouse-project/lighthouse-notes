@@ -10,11 +10,11 @@ import threading
 import unittest
 import zlib
 
-from galaxia_app import Caller
+from lighthouse_app import Caller
 
-from galaxia_notes import media
-from galaxia_notes import notebook as nb
-from galaxia_notes.backend import MAX_SHOWN
+from lighthouse_notes import media
+from lighthouse_notes import notebook as nb
+from lighthouse_notes.backend import MAX_SHOWN
 from notes_backend import Backend
 
 

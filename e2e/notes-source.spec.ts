@@ -3,10 +3,10 @@
 // the conversation about them beside the page, where the user follows up with that actor; lines it was only told to
 // write name no one. The test home's actors have no session for the apps' MCP server, so the lines and the actor's
 // reply are put in as its tools leave them (tests/test_app_notes.py tests the tools); what reaches it from the page is
-// the panel's galaxia.agents.send, held here.
+// the panel's lighthouse.agents.send, held here.
 import type { FrameLocator } from "@playwright/test";
-import { expect, test } from "./galaxia/test";
-import { CLAUDE, GATHERER, NOW, open } from "./galaxia/home";
+import { expect, test } from "./lighthouse/test";
+import { CLAUDE, GATHERER, NOW, open } from "./lighthouse/home";
 import { call, CLAUDE_CH, holdSends, openNotes, panelRequest } from "./notes-home";
 
 /** The test home's Claude Code actor, the one named CLAUDE. */

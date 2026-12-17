@@ -1,7 +1,7 @@
 """The Notes app: each gatherer's notebook -- pages of blocks, kept in a file of the app's data folder -- changed by ops
 from its panel and by agents' tools, which read and write it as markdown; each change told to the open panels in
 order. The notebook and the markdown are tested directly (notebook.py), the tools and the panel's routes through the
-backend run against galaxia_app's fake Lighthouse (notes_backend.py); the panel in the browser (e2e/notes.spec.ts)."""
+backend run against lighthouse_app's fake Lighthouse (notes_backend.py); the panel in the browser (e2e/notes.spec.ts)."""
 import json
 import os
 from pathlib import Path
@@ -9,10 +9,10 @@ import shutil
 import tempfile
 import unittest
 
-from galaxia_app import Caller
-from galaxia_app.manifest import load
+from lighthouse_app import Caller
+from lighthouse_app.manifest import load
 
-from galaxia_notes import notebook as nb
+from lighthouse_notes import notebook as nb
 from notes_backend import FOLDER, Backend
 
 
@@ -26,7 +26,7 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual((m.name, m.label, m.instances, m.access), ("notes", "Notes", "one", "group"))
         self.assertEqual([t.mcp("notes")["name"] for t in m.tools],
                          ["notes_read", "notes_add", "notes_change", "notes_report"])
-        self.assertEqual(list(m.backend.command), ["python", "-m", "galaxia_notes.backend"])
+        self.assertEqual(list(m.backend.command), ["python", "-m", "lighthouse_notes.backend"])
         self.assertTrue(os.path.isfile(os.path.join(FOLDER, m.mark)))
         self.assertTrue(os.path.isfile(os.path.join(FOLDER, "panel", "index.html")))
         self.assertIn("notes_read", m.instructions)

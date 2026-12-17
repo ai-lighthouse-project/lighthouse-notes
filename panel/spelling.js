@@ -1,10 +1,10 @@
 // Notes: typos -- a misspelled word, clicked.
-// In the desktop app (galaxia.ui.spellingCheck), a click in a word the spellchecker underlines -- the system's own, asked about the
+// In the desktop app (lighthouse.ui.spellingCheck), a click in a word the spellchecker underlines -- the system's own, asked about the
 // word -- opens its fixes under it. One picked takes the word's place as typing it would (⌘Z takes it back); "Add to
 // dictionary" puts the word in the user's own. Typing, Esc or a click elsewhere closes it. Outside the app a page
 // can't ask the browser's spellchecker: its right-click menu has the fixes.
 import { $, el } from "./helpers.js";
-import { galaxia, setRun } from "./state.js";
+import { lighthouse, setRun } from "./state.js";
 import { TextSelection } from "./vendor/prosemirror.js";
 import { schema } from "./doc.js";
 import { box } from "./page.js";
@@ -54,7 +54,7 @@ async function spellClick(ev) {
   if (!w) return;
   const asked = ++spellAsked;
   let got;
-  try { got = await galaxia.ui.spellingCheck(w.word); } catch { return; }
+  try { got = await lighthouse.ui.spellingCheck(w.word); } catch { return; }
   if (asked !== spellAsked || !got || !got.misspelled || menu || !view.hasFocus()) return;
   const now = lineWord();                               // (still there: nothing typed, nowhere else clicked)
   if (!now || now.id !== w.id || now.at !== w.at || now.word !== w.word) return;
@@ -71,7 +71,7 @@ async function titleClick() {
   if (!w) return;
   const asked = ++spellAsked;
   let got;
-  try { got = await galaxia.ui.spellingCheck(w.word); } catch { return; }
+  try { got = await lighthouse.ui.spellingCheck(w.word); } catch { return; }
   if (asked !== spellAsked || !got || !got.misspelled || menu || document.activeElement !== tx) return;
   const now = caretIn(tx);                              // (still there: nothing typed, nowhere else clicked)
   if (!now || !now.collapsed || now.start !== c.start || tx.textContent.slice(w.a, w.z) !== w.word) return;
@@ -84,7 +84,7 @@ function spellPop(rect, fixes, word, fix, back) {
     if (!fixes.length) pop.append(el("div", { class: "none", text: "No suggestions" }));
     for (const f of fixes.slice(0, 5)) pop.append(item({ label: f }, () => fix(f)));
     pop.append(el("div", { class: "sep" }), item({ label: "Add to dictionary", glyph: "+", sm: true }, () => {
-      galaxia.ui.spellingLearn(word).catch(() => {});
+      lighthouse.ui.spellingLearn(word).catch(() => {});
       back();
     }));
   }, null, "spell", "spell");
@@ -110,7 +110,7 @@ function fixLine(w, fix) {
 
 export function wireSpelling() {
   // the page has a spellchecker to ask only in the desktop app: elsewhere a click asks nothing
-  spelling = galaxia.has("ui.spellingCheck");
+  spelling = lighthouse.has("ui.spellingCheck");
   box.addEventListener("click", spellClick);
   $("title").addEventListener("click", spellClick);   // (its own: titleClick)
   document.addEventListener("keydown", (ev) => {          // typing goes on into the line, the fixes closed

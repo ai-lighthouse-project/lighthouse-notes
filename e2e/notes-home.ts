@@ -1,16 +1,16 @@
 // What the Notes tests share: a Notes panel opened for a gatherer, a page made and binned in it, its tools
 // called as an agent calls them, its backend's routes asked from within it, and what it sends the actors held.
 import type { FrameLocator, Locator, Page } from "@playwright/test";
-import { expect, holdCalls } from "./galaxia/test";
-import { GATHERER } from "./galaxia/home";
-import { sidebar, sidebarMenu, sidebarPopupPage } from "./galaxia/sidebar";
+import { expect, holdCalls } from "./lighthouse/test";
+import { GATHERER } from "./lighthouse/home";
+import { sidebar, sidebarMenu, sidebarPopupPage } from "./lighthouse/sidebar";
 
-/** The test home's actors' channels (galaxia/testing/home.py's ACTORS): the Claude Code one, named CLAUDE,
+/** The test home's actors' channels (lighthouse/testing/home.py's ACTORS): the Claude Code one, named CLAUDE,
  * and the Codex one. */
 export const CLAUDE_CH = "5f0c2a2e-8d1b-4c7e-9a3f-1b2c3d4e5f60";
 export const CODEX_CH = "019a1f2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b";
 
-/** The messages the panel sends the actors (galaxia.agents.send, over its own connection), held by Lighthouse's holdCalls
+/** The messages the panel sends the actors (lighthouse.agents.send, over its own connection), held by Lighthouse's holdCalls
  * and answered as the platform answers one ({channel}): the test home's actors have no terminal to type into. Set
  * before the panel opens. -> each one held, {call, args: {channel, text}}, as it comes. */
 export const holdSends = (page: Page) => holdCalls(page, { "agents.send": (args) => ({ channel: args.channel }) });
@@ -21,7 +21,7 @@ export const holdSends = (page: Page) => holdCalls(page, { "agents.send": (args)
  * (Firefox, WebKit), and the change is lost -- a line sent to an agent back with no call. */
 export const allSaved = (panel: FrameLocator) => expect(panel.locator("#saved")).not.toHaveText(/Saving|Not saved/);
 
-/** A route of the panel's backend asked from within the panel, as its own code asks it (galaxia.request: its origin,
+/** A route of the panel's backend asked from within the panel, as its own code asks it (lighthouse.request: its origin,
  * its instance): its answer; a refusal, an error. */
 export async function panelRequest(
   panel: FrameLocator,
@@ -30,9 +30,9 @@ export async function panelRequest(
 ): Promise<Record<string, unknown>> {
   return panel.locator("body").evaluate(
     async (_, [path, body]) => {
-      type Kit = { Galaxia: { connect(): Promise<{ request(path: string, body?: unknown): Promise<unknown> }> } };
-      const galaxia = await (window as unknown as Kit).Galaxia.connect();
-      return (await galaxia.request(path, body)) as Record<string, unknown>;
+      type Kit = { Lighthouse: { connect(): Promise<{ request(path: string, body?: unknown): Promise<unknown> }> } };
+      const lighthouse = await (window as unknown as Kit).Lighthouse.connect();
+      return (await lighthouse.request(path, body)) as Record<string, unknown>;
     },
     [path, body] as const,
   );
@@ -143,17 +143,17 @@ export async function binPage(panel: FrameLocator, title: string) {
 type Home = ReturnType<typeof JSON.parse>;
 /** The home the page follows as `change` makes it, held still from its first, as a load reads it (not changed after):
  * on the page's own connection (the system tier's home.watch: Lighthouse's shipped pageHomeAs) -- or, a Lighthouse from
- * before it ships one (galaxia/connection.ts), its GET /api/home, its streams held back. Before the page opens. */
+ * before it ships one (lighthouse/connection.ts), its GET /api/home, its streams held back. Before the page opens. */
 export async function homeAs(page: Page, change: (home: Home) => Home) {
   type Connection = {
     pageHomeAs?: (page: Page, change: (home: Home) => Home, o: { still: boolean }) => Promise<unknown>;
   };
-  const connection = (await import("./galaxia/connection").catch(() => null)) as Connection | null;
+  const connection = (await import("./lighthouse/connection").catch(() => null)) as Connection | null;
   if (connection?.pageHomeAs) return void (await connection.pageHomeAs(page, change, { still: true }));
   await page.route("**/api/home", async (route) => {
     await route.fulfill({ json: change(await (await route.fetch()).json()) });
   });
-  const galaxia = (await import("./galaxia/test")) as unknown as { streamsAsRequests: (page: Page) => Promise<void> };
-  await galaxia.streamsAsRequests(page);
+  const lighthouse = (await import("./lighthouse/test")) as unknown as { streamsAsRequests: (page: Page) => Promise<void> };
+  await lighthouse.streamsAsRequests(page);
   await page.route("**/api/stream*", (route) => route.abort());
 }

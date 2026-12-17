@@ -1,7 +1,7 @@
 // Notes: a line sent to an actor -- alone, or with others as one message; a reply about it; an agent taken off
 // it; and what the line shows of it, at its end.
 import { el, esc, now, oneLine, plainOf, rid, saidOf, short, SVG } from "./helpers.js";
-import { convo, galaxia, store } from "./state.js";
+import { convo, lighthouse, store } from "./state.js";
 import { pagesAsMd } from "./model.js";
 import { change, flushTyped, pump } from "./send.js";
 import { drawPage, foldedNow, page } from "./page.js";
@@ -19,8 +19,8 @@ export const outgoing = new Set();                       // blocks being sent no
 // one of the app's [[messages]] ({kind, fields}), kept by Lighthouse as the user's words the app carries (a new actor's
 // first message can't say it yet: agents.start takes no kind, so [asked] reads it).
 const sendOrStart = async (who, text, said = null) => (who.harness
-  ? { channel: await galaxia.agents.start(text, { harness: who.harness, folder: who.folder, attach: false }) }
-  : galaxia.agents.send(who.channel, text, said || undefined));
+  ? { channel: await lighthouse.agents.start(text, { harness: who.harness, folder: who.folder, attach: false }) }
+  : lighthouse.agents.send(who.channel, text, said || undefined));
 const quiet = new Set();                                 // ... with others, not the last of them: no status of its own
 // A block's words sent to an actor, as the user's message: an actor there (`channel`; "gatherer", its gatherer agent),
 // or a new one (`harness`, `folder`), with what the user added (`extra`: instructions beyond the line). The block then
@@ -110,7 +110,7 @@ export async function reply(id, words, to = null) {
   const text = b.to ? `(A reply in my Notes, page ${JSON.stringify(p.title || "Untitled")}, ${g.length > 1 ? `blocks ${g.map((x) => x.id).join(", ")}` : `block ${b.id}`}.`
     + ` Report back with notes_report when you're done.)\n\n${words}` : followUpText(p, g, words);
   try {
-    await galaxia.agents.send(b.to || b.source, text, saidOf("reply", p, g.map((x) => x.id), { words }));
+    await lighthouse.agents.send(b.to || b.source, text, saidOf("reply", p, g.map((x) => x.id), { words }));
   } catch (e) {
     say(`Not sent: ${e.message}`, true);
     return false;
@@ -136,7 +136,7 @@ export async function drop(v) {
       + ` The user took ${many ? "these lines" : "this line"} back from you: stop any work on ${it}, and don't report on ${it}.)`
       + `\n\nTaken back: ${g.map((x) => oneLine(x.type === "code" ? esc(x.text) : x.text, 200)).join("; ")}`;
     const what = `Taken back: ${g.map((x) => oneLine(x.type === "code" ? esc(x.text) : x.text, 200)).join("; ")}`;
-    try { await galaxia.agents.send(v.to, text, saidOf("stop", p, g.map((x) => x.id), { what })); }
+    try { await lighthouse.agents.send(v.to, text, saidOf("stop", p, g.map((x) => x.id), { what })); }
     catch (e) { return say(`Removed ${name}, but couldn't tell it to stop: ${e.message}`, true); }
   }
   say(`Removed ${name} from ${g.length > 1 ? `these ${g.length} lines` : "this line"}`);

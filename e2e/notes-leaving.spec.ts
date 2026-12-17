@@ -4,8 +4,8 @@
 // own fetch, its answer never coming back before the page goes: it reached the backend, it never did, or it reaches it
 // only after the page went (sent again then, late: taken once, not applied again over what came after it).
 import type { FrameLocator, Page } from "@playwright/test";
-import { expect, test } from "./galaxia/test";
-import { open } from "./galaxia/home";
+import { expect, test } from "./lighthouse/test";
+import { open } from "./lighthouse/home";
 import { binPage, call, newPage, openNotes, panelRequest } from "./notes-home";
 
 type Held = { url: string; body: string };

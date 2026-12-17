@@ -1,17 +1,17 @@
-// What more than one of the panel's modules changes: the platform reached (`galaxia`), the notebook as this panel has it,
+// What more than one of the panel's modules changes: the platform reached (`lighthouse`), the notebook as this panel has it,
 // the page open, the line whose conversation is open, and a few flags of the keys and the pointer. A module can't
 // assign another's bindings: each is changed here, by its setter, and read where it is imported (a live binding, as
 // it is now).
 import { rid } from "./helpers.js";
 
-export let galaxia = null;                               // the platform, through the panel kit (start.js connects it):
-export function setGalaxia(x) { galaxia = x; }           // its backend's routes asked with galaxia.request
+export let lighthouse = null;                               // the platform, through the panel kit (start.js connects it):
+export function setLighthouse(x) { lighthouse = x; }           // its backend's routes asked with lighthouse.request
 export const ME = `p${rid()}`;                           // this panel: its own batches come back marked with it
 // The reader's preferences in this browser, with a fallback for panels opened before Notes was shared.
 export const store = {
   get(k, d) {
     try {
-      const v = localStorage.getItem(`notes:shared:${k}`) ?? localStorage.getItem(`notes:${galaxia.instance.id}:${k}`);
+      const v = localStorage.getItem(`notes:shared:${k}`) ?? localStorage.getItem(`notes:${lighthouse.instance.id}:${k}`);
       return v === null ? d : JSON.parse(v);
     } catch { return d; }
   },

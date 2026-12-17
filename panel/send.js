@@ -7,7 +7,7 @@
 // backend first applies the batch being sent; what is behind it is applied only after it. Hidden but not gone (another
 // tab shown), the panel goes on sending as before, and what it sends again is taken once.
 import { $ } from "./helpers.js";
-import { galaxia, ME, setTitleDirty, titleDirty } from "./state.js";
+import { lighthouse, ME, setTitleDirty, titleDirty } from "./state.js";
 import { apply } from "./model.js";
 import { keep, replaying, stepOf, takeBackOf, wordsTyped } from "./undo.js";
 import { resync } from "./others.js";
@@ -101,7 +101,7 @@ export async function pump() {
 // `batches` sent ({id, ops} each), to be applied in order: the answer (`leaving`: each op of a batch the notebook
 // refuses whole tried alone by the backend; `keepalive`: the request kept alive past the page)
 function post(batches, leaving = false, keepalive = leaving) {
-  return galaxia.request("ops", { by: ME, batches, ...(leaving ? { leaving } : {}) }, { keepalive });
+  return lighthouse.request("ops", { by: ME, batches, ...(leaving ? { leaving } : {}) }, { keepalive });
 }
 // a request's failure that is the backend's answer, a 4xx: the notebook won't take it (else: not reached, no answer)
 const refusal = (e) => !!e && e.status >= 400 && e.status < 500;

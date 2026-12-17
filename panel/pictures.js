@@ -6,7 +6,7 @@
 // can't (offline), or when the reader picks it; it is what agents are given. Signing in to Figma, or a file the reader
 // can't open, is for Figma's embed to say.
 import { $, clean, el, esc, FIGMA_KIND, MEDIA, now, plainOf, rid, SPECIAL, SVG } from "./helpers.js";
-import { current, galaxia } from "./state.js";
+import { current, lighthouse } from "./state.js";
 import { change, forget } from "./send.js";
 import { blockOf, box, drawPage, page, rowOf, shown } from "./page.js";
 import { blank, focusBlock } from "./caret.js";
@@ -22,10 +22,10 @@ let figmaToken = { token: false, who: "" };
 const figView = new Map();                               // block id -> "snap" | "live": as the reader picked
 const snapAsked = new Map(), snapErr = new Map(), unloaded = new Set();
 let sizing = null, dropAt = null;
-let theme = null;                                        // the platform's (galaxia.ui.theme): {mode, vars}
+let theme = null;                                        // the platform's (lighthouse.ui.theme): {mode, vars}
 const dark = () => !!(theme && theme.mode === "dark");
-// a picture kept, as an <img> loads it (a URL the page loads by itself: galaxia.url)
-const fileUrl = (name) => galaxia.url(`file/${encodeURIComponent(name)}`);
+// a picture kept, as an <img> loads it (a URL the page loads by itself: lighthouse.url)
+const fileUrl = (name) => lighthouse.url(`file/${encodeURIComponent(name)}`);
 export function figmaTitle(url) {
   const m = FIGMA_URL.exec(url || "");
   try { return m && m[3] ? decodeURIComponent(m[3]).replace(/-/g, " ").replace(/\s+/g, " ").trim() : ""; } catch { return ""; }
@@ -131,7 +131,7 @@ function snapSoon(b, force = false, tell = false) {
   if (!p || p.deleted || b.type !== "figma") return;
   if (!force && (t - (snapAsked.get(b.id) || 0) < SNAP_EVERY || (b.snap && t - (b.snap_at || 0) < SNAP_EVERY))) return;
   snapAsked.set(b.id, t);
-  galaxia.request("figma/snap", { block: b.id })
+  lighthouse.request("figma/snap", { block: b.id })
     .then((got) => {
       if (got.error) snapErr.set(b.id, got.error); else snapErr.delete(b.id);
       if (tell) say(got.error ? `No snapshot: ${got.error}` : "Snapshot is up to date", !!got.error);
@@ -154,7 +154,7 @@ export function captionKey(ev, p, i, h) {
 // -- pictures added: kept by the backend, then put on the page as blocks -- into the empty line they came from, or
 // after `at` ("": first) -- with a line to type in after them if they end the page; one step for ⌘Z
 async function upload(file) {
-  return galaxia.request("image", file);                // its bytes, as they are (the backend's raw route)
+  return lighthouse.request("image", file);                // its bytes, as they are (the backend's raw route)
 }
 export async function putPictures(files, at) {
   say(files.length > 1 ? `Adding ${files.length} pictures…` : "Adding picture…");
@@ -266,7 +266,7 @@ function tokenBox(rect) {
     const send = async (token) => {
       bad.hidden = true;
       let got;
-      try { got = await galaxia.request("figma/token", { token }); }
+      try { got = await lighthouse.request("figma/token", { token }); }
       catch (e) { got = { error: e.status ? e.message : "The platform didn't respond" }; }
       if (got.error) { bad.textContent = got.error; bad.hidden = false; return; }
       figmaToken = { token: !!token, who: got.who || "" };
@@ -345,8 +345,8 @@ const filesIn = (ev) => !!ev.dataTransfer && [...ev.dataTransfer.types].includes
 
 export function wirePictures() {
   // whether there is a Figma token; the theme, or being online, changed: the pictures drawn again
-  galaxia.request("figma").then((t) => { figmaToken = t; if (page()) drawPage(); }).catch(() => {});
-  galaxia.ui.theme((t) => {                              // (what it is now first: drawn with it already)
+  lighthouse.request("figma").then((t) => { figmaToken = t; if (page()) drawPage(); }).catch(() => {});
+  lighthouse.ui.theme((t) => {                              // (what it is now first: drawn with it already)
     const was = theme;
     theme = t;
     if (was && page()) drawPage();

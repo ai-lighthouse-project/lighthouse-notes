@@ -1,11 +1,11 @@
 // Typos in the Notes app: in the desktop app, a click in a misspelled word opens its fixes under it,
 // from the system's spellchecker (the app's preload, window.agApp.spelling: faked here; the panel asks it with
-// galaxia.ui.spellingCheck). One picked takes the word's place as typing it would, and ⌘Z takes it back; "Add to
+// lighthouse.ui.spellingCheck). One picked takes the word's place as typing it would, and ⌘Z takes it back; "Add to
 // dictionary" adds the word, only as the user clicks. Outside the app a page can't ask the spellchecker, and a click
 // opens nothing.
 import type { FrameLocator, Page } from "@playwright/test";
-import { appFrame, expect, skipIn, test } from "./galaxia/test";
-import { open } from "./galaxia/home";
+import { appFrame, expect, skipIn, test } from "./lighthouse/test";
+import { open } from "./lighthouse/home";
 import { binPage, call, caretIn, newPage, openNotes } from "./notes-home";
 
 const FIXES: Record<string, string[]> = { teh: ["the", "tech", "ten"], wrold: ["world", "wold"], zzxq: [] };
@@ -159,13 +159,13 @@ test("Add to dictionary adds the word, only as the user clicks; no fixes found s
   // refused
   const frame = appFrame(page, "notes")!;
   type Asks = {
-    Galaxia: { connect: () => Promise<{ ui: { spellingLearn: (w: string) => Promise<unknown> } }> };
+    Lighthouse: { connect: () => Promise<{ ui: { spellingLearn: (w: string) => Promise<unknown> } }> };
     refused?: string;
   };
   await frame.evaluate(() => {
     const w = window as unknown as Asks;
     setTimeout(() => {
-      w.Galaxia.connect()
+      w.Lighthouse.connect()
         .then((g) => g.ui.spellingLearn("zzxq"))
         .then(
           () => (w.refused = ""),

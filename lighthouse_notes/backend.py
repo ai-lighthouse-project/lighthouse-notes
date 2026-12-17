@@ -1,9 +1,9 @@
-"""Notes' backend: a plain program, run as its manifest says (`python -m galaxia_notes.backend`, in the app's folder) --
-`setup(galaxia)` registers what it answers on the `galaxia` object (connect()'s, or a test's FakeGalaxia's), then
-`galaxia.run()` serves it. One notebook (notebook.py), kept in the app's data folder, is changed by
+"""Notes' backend: a plain program, run as its manifest says (`python -m lighthouse_notes.backend`, in the app's folder) --
+`setup(lighthouse)` registers what it answers on the `lighthouse` object (connect()'s, or a test's FakeLighthouse's), then
+`lighthouse.run()` serves it. One notebook (notebook.py), kept in the app's data folder, is changed by
 its panels' ops and by agents' tools, each change told to every open panel in the order it was made.
 
-Its panel's requests, each a route (the panel's galaxia.request):
+Its panel's requests, each a route (the panel's lighthouse.request):
 
     GET  state                  the notebook: {version, pages}
     POST ops    {by, ops}       ops applied: {version}; told to the panels as {ops, by, version}
@@ -11,7 +11,7 @@ Its panel's requests, each a route (the panel's galaxia.request):
     POST parse  {markdown}      blocks made from pasted markdown, with new ids (nothing changed)
     POST image  <the picture>   a picture kept (media.py): {file, w, h}, for an image block to show (a raw route: its
                                 bytes as they came)
-    GET  file/<file>            a picture kept (the panel's <img>: galaxia.url("file/<file>"))
+    GET  file/<file>            a picture kept (the panel's <img>: lighthouse.url("file/<file>"))
     GET  figma                  whether the user gave a Figma token: {token, who}
     POST figma/token {token}    the token kept (checked with Figma), or forgotten ("")
     POST figma/snap {block}     a figma block's snapshot fetched again (when Figma changed it): {ok} or {error}
@@ -48,10 +48,10 @@ import time
 from collections import OrderedDict
 from typing import Callable, Dict, List, Optional, Tuple
 
-from galaxia_app import Caller, GalaxiaError, Here, Invalid, NotFound, Response, ToolResult, connect
+from lighthouse_app import Caller, LighthouseError, Here, Invalid, NotFound, Response, ToolResult, connect
 
-from galaxia_notes import media
-from galaxia_notes import notebook as nb
+from lighthouse_notes import media
+from lighthouse_notes import notebook as nb
 
 #: the pictures notes_read gives with a page, and how large each may be (what a model takes)
 MAX_SHOWN = 6
@@ -64,35 +64,35 @@ LOG = logging.getLogger(__name__)
 PICTURE_HEADERS = {"Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"}
 
 
-def setup(galaxia) -> "Notes":
-    """Notes' handlers, registered on `galaxia` -> what it keeps (Notes), for a test to look into."""
-    notes = Notes(galaxia, galaxia.data.folder())
+def setup(lighthouse) -> "Notes":
+    """Notes' handlers, registered on `lighthouse` -> what it keeps (Notes), for a test to look into."""
+    notes = Notes(lighthouse, lighthouse.data.folder())
 
     # -- its agents' tools
 
-    @galaxia.tools.handle("read")
+    @lighthouse.tools.handle("read")
     def read(here, args, caller):
         return notes.tool(notes.tool_read, here, args, caller)
 
-    @galaxia.tools.handle("add")
+    @lighthouse.tools.handle("add")
     def add(here, args, caller):
         return notes.tool(notes.tool_add, here, args, caller)
 
-    @galaxia.tools.handle("change")
+    @lighthouse.tools.handle("change")
     def change(here, args, caller):
         return notes.tool(notes.tool_change, here, args, caller)
 
-    @galaxia.tools.handle("report")
+    @lighthouse.tools.handle("report")
     def report(here, args, caller):
         return notes.tool(notes.tool_report, here, args, caller)
 
     # -- its panel's requests (module doc)
 
-    @galaxia.requests.get("state")
+    @lighthouse.requests.get("state")
     def state(here, query):
         return notes.book.state()
 
-    @galaxia.requests.post("ops")
+    @lighthouse.requests.post("ops")
     @_invalid
     def ops(here, body):
         ask = _object(body)
@@ -101,34 +101,34 @@ def setup(galaxia) -> "Notes":
             return {"version": notes.change(here, _users(ask.get("ops")), by)}
         return {"version": notes.take(here, _batches(ask.get("batches")), by, leaving=bool(ask.get("leaving")))}
 
-    @galaxia.requests.post("parse")
+    @lighthouse.requests.post("parse")
     @_invalid
     def parse(here, body):
         blocks = notes.pictures_in(nb.blocks_from_markdown(str(_object(body).get("markdown") or "")), None)
         return {"blocks": [{**b, "id": nb.new_id()} for b in blocks]}
 
-    @galaxia.requests.post("image", raw=True)
+    @lighthouse.requests.post("image", raw=True)
     @_invalid
     def image(here, data):
         return notes.files.keep(data or b"")
 
-    @galaxia.requests.get("file/<name>")
+    @lighthouse.requests.get("file/<name>")
     def picture(here, query, name):
         found = notes.files.path(name)
         if found is None:
             raise NotFound("no such picture")
         return Response.file_at(found, media.KINDS[found.rsplit(".", 1)[1]], headers=PICTURE_HEADERS)
 
-    @galaxia.requests.get("figma")
+    @lighthouse.requests.get("figma")
     def figma(here, query):
         return {"token": bool(notes.figma.token()), "who": notes.figma.who()}
 
-    @galaxia.requests.post("figma/token")
+    @lighthouse.requests.post("figma/token")
     @_invalid
     def figma_token(here, body):
         return notes.figma.set_token(str(_object(body).get("token") or ""))
 
-    @galaxia.requests.post("figma/snap")
+    @lighthouse.requests.post("figma/snap")
     def figma_snap(here, body):
         return notes.snap(here, str(_object(body).get("block") or ""))
 
@@ -138,8 +138,8 @@ def setup(galaxia) -> "Notes":
 class Notes:
     """The user's notebook, shared by the app's panels and the agents that can use them."""
 
-    def __init__(self, galaxia, folder: str):
-        self.galaxia = galaxia
+    def __init__(self, lighthouse, folder: str):
+        self.lighthouse = lighthouse
         self.book = nb.shared_notebook(folder)
         self._lock = threading.Lock()
         self._taken: "OrderedDict[str, str]" = OrderedDict()
@@ -152,19 +152,19 @@ class Notes:
     def _tell(self, here: Here, message: dict) -> None:
         """Send a saved edit to all panels using this backend's notebook."""
         try:
-            instances = self.galaxia.instances.list()
-        except GalaxiaError as exc:
+            instances = self.lighthouse.instances.list()
+        except LighthouseError as exc:
             LOG.warning("Could not list Notes instances: %s", exc)
             instances = []
         origin = next((i for i in instances if i["id"] == here.instance.id), {})
         machine = origin.get("machine") or "local"
         panels = [here.panels]
-        panels.extend(self.galaxia.at(i).panels for i in instances
+        panels.extend(self.lighthouse.at(i).panels for i in instances
                       if i["id"] != here.instance.id and (i.get("machine") or "local") == machine)
         for panel in panels:
             try:
                 panel.tell(message)
-            except GalaxiaError as exc:
+            except LighthouseError as exc:
                 LOG.warning("Could not send a saved Notes edit to a panel: %s", exc)
 
     def change(self, here: Here, ops: list, by: str, agent: Optional[str] = None, quiet: bool = False) -> int:
@@ -582,6 +582,6 @@ def _invalid(route):
 
 
 if __name__ == "__main__":
-    galaxia = connect()
-    setup(galaxia)
-    galaxia.run()
+    lighthouse = connect()
+    setup(lighthouse)
+    lighthouse.run()

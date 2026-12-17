@@ -1,9 +1,9 @@
 // Notes: a line sent to more than one agent, and taken back from one (a block's `calls`). Each agent the
 // line is with shows its own chip; its conversation beside the page is one tab an agent; a reply goes to the agent of
 // the tab it is written in; "Remove from this line" (in the conversation, or the line's menu) takes it back, telling an
-// agent still to start on it to leave it. What reaches the actors is the panel's galaxia.agents.send, held here.
-import { expect, test } from "./galaxia/test";
-import { CLAUDE, open } from "./galaxia/home";
+// agent still to start on it to leave it. What reaches the actors is the panel's lighthouse.agents.send, held here.
+import { expect, test } from "./lighthouse/test";
+import { CLAUDE, open } from "./lighthouse/home";
 import { binPage, CLAUDE_CH, CODEX_CH, holdSends, newPage, openNotes } from "./notes-home";
 
 const CODEX = "Agent 019a1f2b"; // (the Codex actor has no name)

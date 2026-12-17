@@ -2,8 +2,8 @@
 // drag from one line's words into others, a box dragged beside them, Shift+click, Esc and Shift+↑↓, ⌘A twice -- then
 // deleted (and brought back), indented, moved, duplicated, copied and pasted, or sent to an agent as one message.
 import type { FrameLocator, Page } from "@playwright/test";
-import { caretAt, expect, skipIn, SYNTHETIC_PASTE, test } from "./galaxia/test";
-import { CLAUDE, GATHERER, open } from "./galaxia/home";
+import { caretAt, expect, skipIn, SYNTHETIC_PASTE, test } from "./lighthouse/test";
+import { CLAUDE, GATHERER, open } from "./lighthouse/home";
 import { allSaved, binPage, holdSends, homeAs, newPage, openNotes } from "./notes-home";
 
 /** The open page's lines: what each says. */

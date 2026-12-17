@@ -1,7 +1,7 @@
 // Notes: what others change -- the batches the backend tells every panel of, applied here (another window's,
 // an agent's: never this panel's own), and the notebook read again when one was missed.
 import { $, SPECIAL } from "./helpers.js";
-import { book, current, galaxia, known, ME, pages, ready, setBook, setCurrent, titleDirty } from "./state.js";
+import { book, current, lighthouse, known, ME, pages, ready, setBook, setCurrent, titleDirty } from "./state.js";
 import { apply, linksTo, reindex } from "./model.js";
 import { dirty, queue } from "./send.js";
 import { drawSide } from "./sidebar.js";
@@ -50,7 +50,7 @@ function told(channel, changed) {
 }
 export async function resync() {
   let got;
-  try { got = await galaxia.request("state"); } catch { return; }
+  try { got = await lighthouse.request("state"); } catch { return; }
   if (!got || !Array.isArray(got.pages) || got.version < book.version) return;
   setBook(got);
   reindex();
@@ -67,7 +67,7 @@ export async function resync() {
 }
 
 export function wireOthers() {
-  galaxia.ui.onMessage((m) => {
+  lighthouse.ui.onMessage((m) => {
     if (!m || !Array.isArray(m.ops)) return;
     if (!ready) early.push(m);
     else heard(m);

@@ -1,6 +1,6 @@
 # One notebook shared across gatherers -- pages of to-dos, lists and notes, a minimal Notion -- that the user writes in its panel and
-# their agents read and change with its tools. Kept in a file of the app's data folder (galaxia_notes/backend.py, a plain
-# program written with galaxia_app: a Python package, pyproject.toml), not as events: the user's typing is many small
+# their agents read and change with its tools. Kept in a file of the app's data folder (lighthouse_notes/backend.py, a plain
+# program written with lighthouse_app: a Python package, pyproject.toml), not as events: the user's typing is many small
 # changes, each kept at once. Its panel sees the group's actors (ui.actors: protocol 1.2) and sends them lines.
 name = "notes"
 label = "Notes"
@@ -9,7 +9,7 @@ description = "pages of to-dos, lists and notes"
 instances = "one"
 access = "group"
 mark = "mark.svg"
-galaxia = "1.11"
+lighthouse = "1.31"
 instructions = """Notes is the user's notebook, shared across gatherers in this Lighthouse setup: pages of to-dos,
 lists and notes (pages can sit under other pages). When the user mentions their notes, to-dos, lists or a page of
 theirs, read it with notes_read (no `page`: the pages; with one: its blocks as markdown, each line its block's id
@@ -90,7 +90,7 @@ actors = true
 message_actors = true
 
 [backend]
-command = ["python", "-m", "galaxia_notes.backend"]
+command = ["python", "-m", "lighthouse_notes.backend"]
 
 [panel]
 entry = "panel/index.html"
