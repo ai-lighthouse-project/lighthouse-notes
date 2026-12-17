@@ -40,7 +40,9 @@ class ManifestTest(unittest.TestCase):
         self.assertIsNone(m.link("page/k3p9x2wq/x"))
         told = m.told()
         self.assertIn("- `ag://notes/page/<id>`: A page: its id from notes_read.", told)
-        self.assertNotIn("?instance=", told)                                       # one Notes per gatherer
+        self.assertIn("Each link names its Notes: `?instance=<its id>` before any #", told)   # (Lighthouse's links)
+        self.assertNotIn("?new=1", told)                                           # one Notes: no new one offered
+        self.assertIn("A link that names neither opens nothing.", told)
         self.assertNotIn("(page:", m.instructions)                                 # one form of link, for agents
 
     def test_a_line_it_sent_is_read_back_as_the_users_words_and_its_page(self):
