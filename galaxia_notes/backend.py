@@ -231,16 +231,17 @@ class Notes:
     def tool_read(self, here: Here, book: nb.Notebook, args: dict, caller: Caller) -> ToolResult:
         """notes_read: the pages (no `page`), or one page, as markdown, and its pictures."""
         if not args.get("page"):
-            return ToolResult.text(book.outline())
+            return ToolResult.text(book.outline(here.instance.id))
         page = self._page(book, args.get("page"))
         self._read_tables(caller, page)
-        return ToolResult([{"type": "text", "text": book.markdown(page, caller.channel)}, *self._shown(page)])
+        return ToolResult([{"type": "text", "text": book.markdown(page, caller.channel, here.instance.id)},
+                           *self._shown(page)])
 
     def _read(self, here: Here, caller: Caller, book: nb.Notebook, pid: str) -> ToolResult:
         """The page as the agent reads it after its change (its tables as it now has them)."""
         page = book.page(pid)
         self._read_tables(caller, page)
-        return ToolResult.text(book.markdown(page))
+        return ToolResult.text(book.markdown(page, instance=here.instance.id))
 
     def _read_tables(self, caller: Caller, page: dict) -> None:
         with self.book.lock:

@@ -212,6 +212,17 @@ class PageLinkTest(BookBase):
         self.assertIn("[Chat view (in the trash)](ag://notes/page/chatpage)",
                       self.book.markdown(self.book.page("pagepage")))
 
+    def test_an_agent_is_told_to_link_a_page_by_the_notes_it_read_it_in(self):
+        self.page("pagepage", "To dos", [block("aaaaaa01", "bullet", "one")])
+        page = self.book.page("pagepage")
+        self.assertIn("(page pagepage) -- link it as [To dos](ag://notes/page/pagepage?instance=inst-1)",
+                      self.book.markdown(page, instance="inst-1"))
+        self.assertIn("-- link it as [To dos](ag://notes/page/pagepage)\n", self.book.markdown(page))
+        self.assertTrue(self.book.outline("inst-1").endswith(
+            "Link a page as [its title](ag://notes/page/<its id>?instance=inst-1), a line of it with #<its id> after "
+            "that."))
+        self.assertNotIn("Link a page", self.book.outline())
+
     def test_a_link_an_agent_writes_by_a_pages_title_is_made_one_by_its_id(self):
         self.page("chatpage", "Chat")
         self.page("pagepage", "To dos")

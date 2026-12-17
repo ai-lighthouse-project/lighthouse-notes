@@ -16,8 +16,8 @@ table there changes only what differs (table_ops). A table is sent to no one, as
       .apply(ops)               a batch of ops applied in order: (version, the ops as applied); NotebookError for an
                                 op that is not one (nothing of the batch applied then)
       .page(name)               a page that is not in the trash, by its id or its title
-      .outline()                its pages as an agent reads them
-      .markdown(page)           a page's blocks as markdown, each line its block's id first
+      .outline(instance)        its pages as an agent reads them (`instance`: the Notes it reads them in, for links)
+      .markdown(page, me, instance)   a page's blocks as markdown, each line its block's id first
     blocks_from_markdown(text)  blocks ({type, text, checked, indent}, no id) from markdown (a table: rows and columns
                                 with ids)
     table_ops(page, old, new, read?)  the row and column ops that make the table `old` say what an agent's `new`
@@ -594,7 +594,9 @@ class Notebook:
                     todo.append(p["id"])
         return out
 
-    def outline(self) -> str:
+    def outline(self, instance: Optional[str] = None) -> str:
+        """The pages as an agent reads them: each its id and title, under the page it is in. `instance`: the Notes the
+        agent reads them in, which a link it writes names (Lighthouse opens only the instance a link names)."""
         with self.lock:
             trash = [p for p in self.pages if p.get("deleted") and p.get("deleted_with") == p["id"]]
             binned = ("In the trash (the user can restore them): "
@@ -618,17 +620,22 @@ class Notebook:
             walk(None, 0)
             if trash:
                 lines.append(binned)
+            if instance:
+                lines.append(f"Link a page as [its title](ag://notes/page/<its id>?instance={instance}), "
+                             f"a line of it with #<its id> after that.")
             return "\n".join(lines)
 
-    def markdown(self, page: dict, me: Optional[str] = None) -> str:
+    def markdown(self, page: dict, me: Optional[str] = None, instance: Optional[str] = None) -> str:
         """The page as an agent reads it: its blocks, each line its id first; then the blocks sent to agents, each with
-        who it went to and its thread (`me`: the reading agent's channel, said as "you")."""
+        who it went to and its thread (`me`: the reading agent's channel, said as "you"; `instance`: the Notes it reads
+        it in, which the link it is told to write names)."""
         with self.lock:
             parent = self._get(page.get("parent"))
             head = f"# {(page.get('icon') + ' ') if page.get('icon') else ''}{page.get('title') or 'Untitled'}"
             where = f"page {page['id']}" + (f", under {parent.get('title') or 'Untitled'} ({parent['id']})"
                                            if parent else "")
-            link = f"[{page.get('title') or 'Untitled'}](ag://notes/page/{page['id']})"     # as a reply links it
+            named = f"?instance={instance}" if instance else ""
+            link = f"[{page.get('title') or 'Untitled'}](ag://notes/page/{page['id']}{named})"     # as a reply links it
             lines = [f"{head}   ({where}) -- link it as {link}", ""]
             body = markdown_lines(page.get("blocks", []), title=self.link_title)
             lines.extend(body or ["(no blocks yet)"])
