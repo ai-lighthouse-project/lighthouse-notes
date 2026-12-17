@@ -133,7 +133,7 @@ test("a link to a page, clicked in an agent's Chat, opens Notes at that page and
     box.id = "said-notes";
     Object.assign(box.style, { position: "absolute", left: "40px", top: "60px", zIndex: "50" });
     here.append(box);
-  }, `Added it to [the page](ag://notes/page/${id}#${line}).`);
+  }, `Added it to [the page](ag://notes/page/${id}?instance=${instance}#${line}).`); // (its instance named, as links must)
   await page.locator("#said-notes a.ag-link").click();
   const panel = page.locator("#top-row > .app-pane[data-app=notes]").frameLocator("iframe");
   await expect(panel.locator("#title")).toHaveText("Linked from Chat");
